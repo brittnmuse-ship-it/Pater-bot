@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pump Paper Bot</title>
+  <style>
+    :root{
+      --bg:#08090d;--panel:#11131a;--panel2:#171a23;--text:#f4f7fb;--muted:#a5adbb;--line:#2a2f3b;--green:#35d07f;--red:#ff5964;--yellow:#ffd166;--blue:#74b9ff;--purple:#b692ff;
+    }
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top,#151927 0,#08090d 40%,#050507 100%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} 
+    header{padding:22px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(8,9,13,.92);backdrop-filter:blur(12px);z-index:2}
+    h1{margin:0;font-size:24px;letter-spacing:-.04em}.sub{color:var(--muted);font-size:13px;margin-top:6px}.wrap{max-width:1320px;margin:0 auto;padding:18px}.grid{display:grid;gap:14px}.cards{grid-template-columns:repeat(6,minmax(0,1fr))}.main{grid-template-columns:1.05fr 1.25fr}.card{background:linear-gradient(180deg,var(--panel),#0d0f15);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.18)}.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.v{font-size:24px;font-weight:760;margin-top:6px;letter-spacing:-.03em}.positive{color:var(--green)}.negative{color:var(--red)}.warn{color:var(--yellow)}.blue{color:var(--blue)}
+    label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}input,select,button{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#0b0d12;color:var(--text);font-size:14px}button{cursor:pointer;background:#1b2030;font-weight:700}button.primary{background:linear-gradient(135deg,#22c55e,#16a34a);color:#041009;border:0}button.danger{background:#2b1116;color:#ff9aa2;border-color:#6c2630}button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 9px;font-size:12px;color:var(--muted);margin:4px 4px 0 0}.dot{width:8px;height:8px;border-radius:999px;background:var(--red)}.dot.on{background:var(--green);box-shadow:0 0 16px var(--green)}.tiny{font-size:12px;color:var(--muted);line-height:1.45}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:650;font-size:11px;text-transform:uppercase;letter-spacing:.07em}tr:hover{background:rgba(255,255,255,.025)}.scroll{max-height:470px;overflow:auto}.score{font-weight:800}.score.buy{color:var(--green)}.score.watch{color:var(--yellow)}.score.ignore{color:var(--muted)}.tag{font-size:11px;border-radius:999px;border:1px solid var(--line);padding:3px 7px;display:inline-block;margin:2px 2px 0 0}.tag.green{border-color:#246b47;color:#70eba4;background:rgba(53,208,127,.08)}.tag.red{border-color:#79313a;color:#ff8b94;background:rgba(255,89,100,.08)}.tag.yellow{border-color:#806b2a;color:#ffd166;background:rgba(255,209,102,.08)}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}.links a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(116,185,255,.35);margin-right:8px}.links a:hover{border-bottom-color:var(--blue)}.dim{opacity:.72}.candidate-token{min-width:190px}.log{font-size:12px;color:var(--muted);white-space:pre-wrap;background:#090b10;border:1px solid var(--line);border-radius:14px;padding:12px;max-height:180px;overflow:auto}.hidden{display:none}.footer{padding:28px 18px;color:var(--muted);font-size:12px;text-align:center}@media(max-width:980px){.cards{grid-template-columns:repeat(2,1fr)}.main{grid-template-columns:1fr}.row{grid-template-columns:1fr}th:nth-child(4),td:nth-child(4){display:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap" style="padding:0">
+      <h1>Pump Paper Bot</h1>
+      <div class="sub">Pump-only paper trader. No wallet key. No real trades. Watches live Pump/PumpSwap events and simulates your rules.</div>
+    </div>
+  </header>
+
+  <main class="wrap grid">
+    <section class="grid cards">
+      <div class="card"><div class="k">Paper Wallet</div><div class="v" id="walletValue">$200.00</div></div>
+      <div class="card"><div class="k">Cash</div><div class="v" id="cashValue">$200.00</div></div>
+      <div class="card"><div class="k">Open</div><div class="v" id="openCount">0/5</div></div>
+      <div class="card"><div class="k">P/L</div><div class="v" id="plValue">$0.00</div></div>
+      <div class="card"><div class="k">Win Rate</div><div class="v" id="winRate">—</div></div>
+      <div class="card"><div class="k">Candidates</div><div class="v" id="candidateCount">0</div></div>
+    </section>
+
+    <section class="grid main">
+      <div class="card">
+        <div class="section-title"><strong>Control Room</strong><span class="pill"><span id="statusDot" class="dot"></span><span id="statusText">Offline</span></span></div>
+        <div class="row">
+          <div><label>Data websocket</label><input id="wsUrl" value="wss://pumpportal.fun/api/data" /></div>
+          <div><label>Optional API key</label><input id="apiKey" placeholder="Leave blank unless your feed requires it" /></div>
+        </div>
+        <div class="row">
+          <div><label>SOL/USD</label><input id="solUsd" type="number" value="140" min="1" step="1" /></div>
+          <div><label>Minimum market cap USD</label><input id="minMc" type="number" value="60000" min="0" step="1000" /></div>
+        </div>
+        <div class="row">
+          <div><label>Starting paper wallet USD</label><input id="startingCash" type="number" value="200" min="1" step="1" /></div>
+          <div><label>Max open positions</label><input id="maxPositions" type="number" value="5" min="1" max="20" /></div>
+        </div>
+        <div class="row">
+          <div><label>Max buy USD</label><input id="maxBuy" type="number" value="50" min="1" step="1" /></div>
+          <div><label>Max deployed USD</label><input id="maxDeployed" type="number" value="150" min="1" step="1" /></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="primary" id="startBtn">Start Paper Bot</button>
+          <button class="danger" id="stopBtn" disabled>Stop</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="resetBtn">Reset Paper Wallet</button>
+          <button id="exportBtn">Export CSV</button>
+        </div>
+        <div style="margin-top:12px">
+          <span class="pill">MC: $60k+</span><span class="pill">Age: any, if active</span><span class="pill">Graduated allowed</span><span class="pill">5 max positions</span><span class="pill">$200 USD fake SOL</span>
+        </div>
+        <p class="tiny">Frontend paper mode only. It simulates entries/exits from live event data while this page is open. If the websocket provider changes message fields or requires an API key, paste the key above.</p>
+        <div class="log" id="log"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><strong>Open Positions</strong><span class="tiny">Paper buys only</span></div>
+        <div class="scroll"><table><thead><tr><th>Token</th><th>Entry MC</th><th>Now MC</th><th>Size</th><th>P/L</th><th>Reason</th></tr></thead><tbody id="positionsBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><strong>Live Pump Candidates</strong><span class="tiny">Live feed of tokens being considered. Score 85+ can trigger a simulated buy.</span></div>
+      <div class="scroll"><table><thead><tr><th>Token</th><th>MC / Seen</th><th>Score</th><th>Shape</th><th>Flow</th><th>Why / Status</th></tr></thead><tbody id="candidatesBody"></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><strong>Closed Trades</strong><span class="tiny">Exits are simulated automatically</span></div>
+      <div class="scroll"><table><thead><tr><th>Token</th><th>Buy MC</th><th>Sell MC</th><th>Size</th><th>P/L</th><th>Hold</th><th>Exit Reason</th></tr></thead><tbody id="closedBody"></tbody></table></div>
+    </section>
+  </main>
+  <div class="footer">Paper trading is a simulation. It will not place orders and cannot protect you from real trading losses.</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const fmt = n => (Number.isFinite(n)? n:0).toLocaleString(undefined,{style:'currency',currency:'USD',maximumFractionDigits:2});
+  const pct = n => `${(n*100).toFixed(1)}%`;
+  const short = s => s ? `${s.slice(0,4)}…${s.slice(-4)}` : '—';
+  const now = () => Date.now();
+  let ws=null, running=false;
+  let cash=200, starting=200, openPositions=[], closedTrades=[], tokens=new Map(), subscribed=new Set();
+  let settings={solUsd:140,minMc:60000,maxPositions:5,maxBuy:50,maxDeployed:150};
+
+  function log(msg){ const el=$('log'); el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + el.textContent; }
+  function loadSettings(){
+    settings.solUsd=+$('solUsd').value||140; settings.minMc=+$('minMc').value||60000; settings.maxPositions=+$('maxPositions').value||5; settings.maxBuy=+$('maxBuy').value||50; settings.maxDeployed=+$('maxDeployed').value||150;
+  }
+  function reset(){ starting=+$('startingCash').value||200; cash=starting; openPositions=[]; closedTrades=[]; tokens.clear(); subscribed.clear(); render(); log('Paper wallet reset.'); }
+  function tokenName(t){ return t.symbol || t.name || short(t.mint); }
+  function ageLabel(ms){ const sec=Math.max(0,Math.round(ms/1000)); if(sec<60)return `${sec}s`; const min=Math.round(sec/60); if(min<60)return `${min}m`; const hr=Math.round(min/60); if(hr<48)return `${hr}h`; return `${Math.round(hr/24)}d`; }
+  function pumpLink(mint){ return `https://pump.fun/${mint}`; }
+  function pumpSwapLink(mint){ return `https://swap.pump.fun/?input=So11111111111111111111111111111111111111112&output=${mint}`; }
+  function solscanLink(mint){ return `https://solscan.io/token/${mint}`; }
+  function dexscreenerLink(mint){ return `https://dexscreener.com/solana/${mint}`; }
+  function safeUrl(u){ try{ const x=new URL(u); return ['http:','https:'].includes(x.protocol)?x.href:''; }catch(e){ return ''; } }
+  function externalLinks(t){
+    const links=[`<a target="_blank" rel="noopener" href="${pumpLink(t.mint)}">Pump</a>`, `<a target="_blank" rel="noopener" href="${dexscreenerLink(t.mint)}">Dex</a>`, `<a target="_blank" rel="noopener" href="${solscanLink(t.mint)}">Solscan</a>`];
+    if(t.graduated) links.splice(1,0,`<a target="_blank" rel="noopener" href="${pumpSwapLink(t.mint)}">PumpSwap</a>`);
+    const site=safeUrl(t.website); if(site) links.push(`<a target="_blank" rel="noopener" href="${site}">Site</a>`);
+    const tw=safeUrl(t.twitter); if(tw) links.push(`<a target="_blank" rel="noopener" href="${tw}">X</a>`);
+    return `<div class="links tiny">${links.join('')}</div>`;
+  }
+  function getMcUsd(evt){
+    const mcs = Number(evt.marketCapSol ?? evt.marketcapSol ?? evt.mcSol ?? evt.usd_market_cap / settings.solUsd);
+    const usd = Number(evt.marketCapUsd ?? evt.usd_market_cap ?? evt.market_cap_usd);
+    if(Number.isFinite(usd) && usd>0) return usd;
+    if(Number.isFinite(mcs) && mcs>0) return mcs * settings.solUsd;
+    return null;
+  }
+  function ensureToken(evt){
+    const mint = evt.mint || evt.token || evt.tokenMint || evt.address;
+    if(!mint) return null;
+    if(!tokens.has(mint)) tokens.set(mint,{mint,name:evt.name||'',symbol:evt.symbol||'',uri:evt.uri||evt.metadataUri||'',website:evt.website||'',twitter:evt.twitter||'',telegram:evt.telegram||'',createdAt:now(),lastSeen:now(),trades:[],mcs:[],high:0,low:Infinity,score:0,reasons:[],status:'Watching',graduated:false});
+    const t=tokens.get(mint);
+    t.lastSeen=now();
+    if(evt.name) t.name=evt.name; if(evt.symbol) t.symbol=evt.symbol;
+    if(evt.uri || evt.metadataUri) t.uri=evt.uri||evt.metadataUri;
+    if(evt.website) t.website=evt.website; if(evt.twitter) t.twitter=evt.twitter; if(evt.telegram) t.telegram=evt.telegram;
+    return t;
+  }
+  function subscribeToken(mint){
+    if(!ws || ws.readyState!==1 || subscribed.has(mint)) return;
+    subscribed.add(mint);
+    ws.send(JSON.stringify({method:'subscribeTokenTrade',keys:[mint]}));
+  }
+  function onMessage(raw){
+    let evt; try{evt=JSON.parse(raw.data)}catch(e){return}
+    if(Array.isArray(evt)){evt.forEach(x=>onMessage({data:JSON.stringify(x)}));return}
+    const method = evt.method || evt.type || evt.event || '';
+    const t=ensureToken(evt); if(!t) return;
+    if(method.toLowerCase().includes('migration') || evt.pool || evt.pumpSwap || evt.dex === 'pumpswap') t.graduated=true;
+    if(method.toLowerCase().includes('new') || evt.name || evt.symbol) subscribeToken(t.mint);
+    const mc=getMcUsd(evt);
+    const txType=(evt.txType || evt.side || evt.tradeType || '').toString().toLowerCase();
+    const sol=Number(evt.solAmount ?? evt.sol_amount ?? evt.amountSol ?? 0);
+    if(mc){
+      t.mcs.push({time:now(),mc}); if(t.mcs.length>80) t.mcs.shift();
+      t.high=Math.max(t.high,mc); t.low=Math.min(t.low,mc);
+    }
+    if(txType || sol){
+      t.trades.push({time:now(),type:txType.includes('sell')?'sell':txType.includes('buy')?'buy':'unknown',sol:Math.abs(sol)||0,mc:mc||lastMc(t)}); if(t.trades.length>120)t.trades.shift();
+    }
+    scoreToken(t); maybePaperBuy(t); maybePaperSell(t); render();
+  }
+  function lastMc(t){return t.mcs.length?t.mcs[t.mcs.length-1].mc:null}
+  function windowed(arr,ms){const cut=now()-ms;return arr.filter(x=>x.time>=cut)}
+  function scoreToken(t){
+    const mcs=t.mcs; const trades=t.trades; let score=0, reasons=[]; const mc=lastMc(t);
+    if(!mc || mc < settings.minMc){ t.score=0; t.reasons=['Below MC filter']; return; }
+    score+=10; reasons.push('MC ok');
+    const recent=windowed(trades,120000); const buys=recent.filter(x=>x.type==='buy'); const sells=recent.filter(x=>x.type==='sell');
+    const buySol=buys.reduce((a,b)=>a+b.sol,0), sellSol=sells.reduce((a,b)=>a+b.sol,0); const total=buySol+sellSol;
+    if(recent.length>=5){score+=10; reasons.push('Active flow')}
+    if(total>0 && buySol/total>=.60){score+=15; reasons.push('Buy pressure')}
+    if(buys.length>=3 && buys.length>sells.length){score+=10; reasons.push('Buyers outnumber sellers')}
+    if(mcs.length>=8){
+      const last8=mcs.slice(-8).map(x=>x.mc), last4=last8.slice(-4), prev4=last8.slice(0,4);
+      const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+      if(avg(last4)>avg(prev4)*1.04){score+=15; reasons.push('Rising slope')}
+      const lows=[]; for(let i=1;i<mcs.length-1;i++){ if(mcs[i].mc<mcs[i-1].mc && mcs[i].mc<mcs[i+1].mc) lows.push(mcs[i].mc); }
+      if(lows.length>=2 && lows[lows.length-1] > lows[lows.length-2]*1.02){score+=18; reasons.push('Higher floor')}
+      const rangePrev=(Math.max(...prev4)-Math.min(...prev4))/avg(prev4); const rangeLast=(Math.max(...last4)-Math.min(...last4))/avg(last4);
+      if(rangeLast<rangePrev*.75 && buySol>=sellSol*.8){score+=12; reasons.push('Bullish compression')}
+      const recentHigh=Math.max(...last8), recentLow=Math.min(...last8);
+      if(mc>recentLow*1.08 && mc<recentHigh*1.35){score+=8; reasons.push('Room to continue')}
+      if(mc>=recentHigh*.98 && buySol>sellSol){score+=12; reasons.push('Breakout pressure')}
+      const maxDrop = Math.max(...last8.map((v,i)=> i? (last8[i-1]-v)/last8[i-1] : 0));
+      if(maxDrop>.22 && buySol<sellSol){score-=20; reasons.push('Recent dump')}
+    }
+    const last5=windowed(trades,300000); const buyCount=last5.filter(x=>x.type==='buy').length; const sellCount=last5.filter(x=>x.type==='sell').length;
+    if(buyCount>=8 && buyCount>=sellCount*1.4){score+=10; reasons.push('Repeated pushes')}
+    const last3m=windowed(t.mcs,180000); if(last3m.length>=2){ const first=last3m[0].mc; if(mc>first*1.5){score+=6; reasons.push('Fast spike allowed')} }
+    t.score=Math.max(0,Math.min(120,Math.round(score))); t.reasons=reasons; t.status=t.score>=85?'BUY ZONE':t.score>=70?'Watch':'Ignore';
+  }
+  function positionSize(score){ if(score>=100)return Math.min(50,settings.maxBuy); if(score>=95)return Math.min(40,settings.maxBuy); if(score>=90)return Math.min(30,settings.maxBuy); return Math.min(20,settings.maxBuy); }
+  function deployed(){return openPositions.reduce((a,p)=>a+p.size,0)}
+  function targetFor(size){ if(size<=10)return .55; if(size<=20)return .38; if(size<=35)return .30; return .24; }
+  function estFeeRoundTrip(size){ return size*.025 + .03; }
+  function maybePaperBuy(t){
+    if(!running || t.score<85) return; if(openPositions.some(p=>p.mint===t.mint)) return; if(openPositions.length>=settings.maxPositions) return;
+    const mc=lastMc(t); if(!mc) return; const size=positionSize(t.score); if(size>cash || deployed()+size>settings.maxDeployed) return;
+    const expectedUpside=(t.high && t.high>mc)?(t.high/mc-1):(.25 + (t.score-85)/100);
+    const required=targetFor(size);
+    if(expectedUpside < required*.65 && t.score<95) return;
+    cash-=size; openPositions.push({mint:t.mint,name:tokenName(t),entryMc:mc,currentMc:mc,highMc:mc,size,entryTime:now(),score:t.score,reasons:t.reasons.slice(0,4),fee:estFeeRoundTrip(size)});
+    log(`PAPER BUY ${tokenName(t)} | ${fmt(size)} | score ${t.score} | ${t.reasons.slice(0,3).join(', ')}`);
+  }
+  function maybePaperSell(t){
+    const p=openPositions.find(x=>x.mint===t.mint); if(!p) return; const mc=lastMc(t); if(!mc) return; p.currentMc=mc; p.highMc=Math.max(p.highMc,mc);
+    const gross=p.size*(mc/p.entryMc-1); const net=gross-p.fee; const gain=mc/p.entryMc-1; const fromHigh=1-(mc/p.highMc); const age=now()-p.entryTime; const target=targetFor(p.size);
+    let reason='';
+    if(gain>=target) reason=`Target hit ${pct(target)}`;
+    else if(gain>=.25 && fromHigh>=.10) reason='Trailing stop after run';
+    else if(gain<=-.10) reason='Hard stop -10%';
+    else if(age>7*60*1000 && gain<.08 && t.score<70) reason='Timed out / weak shape';
+    else if(t.score<55 && gain<.15) reason='Momentum failure';
+    if(reason) closePosition(p,t,reason,net);
+  }
+  function closePosition(p,t,reason,net){
+    openPositions=openPositions.filter(x=>x!==p); cash += p.size + net;
+    closedTrades.unshift({...p,exitMc:p.currentMc,exitTime:now(),pl:net,exitReason:reason});
+    log(`PAPER SELL ${p.name} | ${net>=0?'+':''}${fmt(net)} | ${reason}`);
+  }
+  function render(){
+    const openValue=openPositions.reduce((a,p)=>a + p.size*(p.currentMc/p.entryMc),0); const total=cash+openValue; const pl=total-starting;
+    $('walletValue').textContent=fmt(total); $('cashValue').textContent=fmt(cash); $('openCount').textContent=`${openPositions.length}/${settings.maxPositions}`; $('plValue').textContent=fmt(pl); $('plValue').className='v '+(pl>=0?'positive':'negative');
+    const wins=closedTrades.filter(t=>t.pl>0).length; $('winRate').textContent=closedTrades.length?`${Math.round(wins/closedTrades.length*100)}%`:'—'; $('candidateCount').textContent=tokens.size;
+    $('positionsBody').innerHTML=openPositions.map(p=>{ const pl=p.size*(p.currentMc/p.entryMc-1)-p.fee; return `<tr><td><strong>${p.name}</strong><br><span class="mono tiny">${short(p.mint)}</span></td><td>${fmt(p.entryMc)}</td><td>${fmt(p.currentMc)}</td><td>${fmt(p.size)}</td><td class="${pl>=0?'positive':'negative'}">${fmt(pl)}</td><td>${p.reasons.map(r=>`<span class="tag green">${r}</span>`).join('')}</td></tr>`}).join('') || `<tr><td colspan="6" class="tiny">No open paper positions yet.</td></tr>`;
+    const sorted=[...tokens.values()].filter(t=>lastMc(t)>=settings.minMc || t.score>0).sort((a,b)=>b.score-a.score || b.lastSeen-a.lastSeen).slice(0,60);
+    $('candidatesBody').innerHTML=sorted.map(t=>{
+      const shape=t.reasons.filter(r=>/floor|compression|slope|breakout|Room|spike|higher/i.test(r)).map(r=>`<span class="tag green">${r}</span>`).join('')||'<span class="tiny">—</span>';
+      const flow=t.reasons.filter(r=>/Buy|flow|push|Active|outnumber/i.test(r)).map(r=>`<span class="tag yellow">${r}</span>`).join('')||'<span class="tiny">—</span>';
+      const statusTags=`<span class="tag ${t.score>=85?'green':t.score>=70?'yellow':''}">${t.status}</span>${t.graduated?' <span class="tag">Graduated</span>':''}`;
+      const why=t.reasons.slice(0,6).map(r=>`<span class="tag">${r}</span>`).join('');
+      return `<tr><td class="candidate-token"><strong>${tokenName(t)}</strong> ${t.name&&t.symbol?`<span class="tiny dim">${t.name}</span>`:''}<br><span class="mono tiny">${t.mint}</span>${externalLinks(t)}</td><td>${fmt(lastMc(t)||0)}<br><span class="tiny">seen ${ageLabel(now()-t.lastSeen)} ago · tracking ${ageLabel(now()-t.createdAt)}</span></td><td class="score ${t.score>=85?'buy':t.score>=70?'watch':'ignore'}">${t.score}</td><td>${shape}</td><td>${flow}</td><td>${statusTags}<br>${why||'<span class="tiny">Waiting for enough chart data</span>'}</td></tr>`
+    }).join('') || `<tr><td colspan="6" class="tiny">Start the bot to watch live Pump events.</td></tr>`;
+    $('closedBody').innerHTML=closedTrades.map(t=>`<tr><td><strong>${t.name}</strong></td><td>${fmt(t.entryMc)}</td><td>${fmt(t.exitMc)}</td><td>${fmt(t.size)}</td><td class="${t.pl>=0?'positive':'negative'}">${fmt(t.pl)}</td><td>${Math.round((t.exitTime-t.entryTime)/60000)}m</td><td>${t.exitReason}</td></tr>`).join('') || `<tr><td colspan="7" class="tiny">No closed paper trades yet.</td></tr>`;
+  }
+  function connect(){
+    loadSettings(); running=true; $('startBtn').disabled=true; $('stopBtn').disabled=false; $('statusText').textContent='Connecting';
+    const key=$('apiKey').value.trim(); let url=$('wsUrl').value.trim(); if(key && !url.includes('api-key=')) url += (url.includes('?')?'&':'?') + 'api-key=' + encodeURIComponent(key);
+    ws=new WebSocket(url);
+    ws.onopen=()=>{ $('statusDot').classList.add('on'); $('statusText').textContent='Live'; log('Connected. Subscribing to Pump new tokens and migrations.'); ws.send(JSON.stringify({method:'subscribeNewToken'})); ws.send(JSON.stringify({method:'subscribeMigration'})); };
+    ws.onmessage=onMessage;
+    ws.onerror=()=>{log('Websocket error. If the feed requires a key, paste it in Optional API key.');};
+    ws.onclose=()=>{ $('statusDot').classList.remove('on'); $('statusText').textContent='Offline'; if(running){log('Socket closed. Reconnecting in 5 seconds.'); setTimeout(()=>running&&connect(),5000);} };
+  }
+  function stop(){ running=false; if(ws) ws.close(); $('startBtn').disabled=false; $('stopBtn').disabled=true; $('statusDot').classList.remove('on'); $('statusText').textContent='Offline'; log('Stopped.'); }
+  function exportCsv(){
+    const rows=[['token','mint','entry_mc','exit_mc','size_usd','p_l','entry_time','exit_time','reason'],...closedTrades.map(t=>[t.name,t.mint,t.entryMc,t.exitMc,t.size,t.pl,new Date(t.entryTime).toISOString(),new Date(t.exitTime).toISOString(),t.exitReason])];
+    const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(',')).join('\n'); const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='pump-paper-trades.csv'; a.click(); URL.revokeObjectURL(a.href);
+  }
+  $('startBtn').onclick=connect; $('stopBtn').onclick=stop; $('resetBtn').onclick=reset; $('exportBtn').onclick=exportCsv; ['solUsd','minMc','maxPositions','maxBuy','maxDeployed'].forEach(id=>$(id).addEventListener('change',()=>{loadSettings();render()}));
+  reset();
+})();
+</script>
+</body>
+</html>
